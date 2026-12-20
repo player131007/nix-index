@@ -11,6 +11,7 @@ use nix_index::files::{FileNode, FileType};
 use nix_index::hydra::Fetcher;
 use nix_index::listings;
 use nix_index::{errors::*, CACHE_URL};
+use rusqlite::backup::NO_PROGRESS;
 use rusqlite::Connection;
 
 /// The main function of this module: creates a new command-not-found database.
@@ -164,14 +165,14 @@ async fn update_index(args: &Args) -> Result<()> {
     eprint!("+ dumping index");
 
     connection
-        .backup("main", &args.output, None)
+        .backup("main", &args.output, NO_PROGRESS)
         .map_err(|e| Error::CreateDatabase {
             path: args.output.clone(),
             source: Box::new(e),
         })?;
 
     debug_connection
-        .backup("main", &args.debug_output, None)
+        .backup("main", &args.debug_output, NO_PROGRESS)
         .map_err(|e| Error::CreateDatabase {
             path: args.debug_output.clone(),
             source: Box::new(e),
